@@ -86,7 +86,16 @@ button:active, .pill:active { scale: .975 }
 .sub-header .nav .brand { left: 50%; transform: translateX(-50%) }
 
 /* Satu lanskap 16:10 untuk poster dan WebGPU, dengan tepi kanan sebagai jangkar. */
-.hero { min-height: clamp(610px, 47.92vw, 780px); position: relative; isolation: isolate; overflow: hidden }
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 .scene { position: absolute; inset: 0; overflow: hidden; z-index: -1; touch-action: pan-y pinch-zoom; background: var(--bg); user-select: none }
 .space, .missing::before {
   position: absolute; right: 0; top: -2vw; width: max(100%, 990px); aspect-ratio: 1.6;
@@ -102,7 +111,13 @@ button:active, .pill:active { scale: .975 }
     linear-gradient(180deg, #050505ed, transparent 28%),
     linear-gradient(90deg, #030304ed, #030304b9 29%, transparent 59%);
 }
-.intro { position: relative; padding-top: clamp(172px, 14.3vw, 230px); padding-bottom: 6.8vw; pointer-events: none }
+.intro { position: relative; padding-block: calc(var(--header) + 2rem) 2rem; pointer-events: none }
+@media (min-width: 768px) {
+  .space {
+    width: max(100%, 990px, 160dvh);
+    top: min(0px, max(-2vw, 50% - 31.25vw));
+  }
+}
 .intro a { pointer-events: auto }
 .role { color: #dadade; letter-spacing: .1em; display: flex; gap: 1.3rem; align-items: center }
 .role::before { content: ""; width: 26px; height: 1px; background: currentColor; margin-right: -.5rem }
