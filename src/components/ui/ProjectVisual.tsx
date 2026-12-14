@@ -77,8 +77,8 @@ export function NanoDemo({ full = false }: { full?: boolean }) {
         </div>
       </div>
       <span className="mono sample-index">{number(selected + 1)} / 03</span>
-      <button className="try-nano" type="button" aria-label="Contoh transaksi berikutnya" onClick={next}>
-        <span>Ganti pesan</span><span className="round"><Arrow dir="right" /></span>
+      <button className="try-nano" type="button" aria-label="Ganti pesan, contoh transaksi berikutnya" onClick={next}>
+        <span>Ganti pesan</span>
       </button>
     </div>
   </div>
@@ -141,10 +141,18 @@ function SlangDemo() {
     /kopi|makan|roti|nasi|minum|teh|bakso/i.test(text) ? "Makan & Minum" : "Lainnya"
   return <div className="visual slang">
     <div>
-      <label className="mono" htmlFor="message-slang">Ketik pesan transaksi</label>
       <div className="signal"><Wave message={text}/></div>
-      <input id="message-slang" type="text" autoComplete="off" className="display" maxLength={52}
-        placeholder="Contoh, kopi 25rb" value={text} onChange={e=>setText(e.target.value)}/>
+      <label className="message-editor" htmlFor="message-slang">
+        <span>Ketik pesan transaksi</span>
+        <span className="message-field">
+          <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7"
+            strokeLinejoin="round" fill="none" aria-hidden="true">
+            <path d="M4 16 17 3a2 2 0 0 1 3 3L7 19l-4 1zM14 6l4 4M12 21h9"/>
+          </svg>
+          <input id="message-slang" type="text" autoComplete="off" maxLength={52}
+            placeholder="Contoh, kopi 25rb" value={text} onChange={e=>setText(e.target.value)}/>
+        </span>
+      </label>
       <div className="choices" role="group" aria-label="Isi contoh pesan">
         {examples.map((v,i)=><button type="button" key={v.message} aria-pressed={text===v.message}
           onClick={()=>setText(v.message)}>{["Kopi","Kuota","Gaji"][i]}</button>)}

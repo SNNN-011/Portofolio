@@ -16,7 +16,7 @@ export function BlackHoleCanvas({ open = false }: {open?: boolean}) {
   const [mobile, setMobile] = useState<boolean | null>(null)
   const renderer = useRef<Player | null>(null)
   const playback = useRef({ paused: false, sync: () => {} })
-  const touch = useRef<number | null>(null)
+  const touch = useRef<{ x: number, y: number, dragging: boolean } | null>(null)
   const [live, setLive] = useState(false)
   const [reduced, setReduced] = useState(false)
 
@@ -129,7 +129,16 @@ export function BlackHoleCanvas({ open = false }: {open?: boolean}) {
   function steer(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || open || reduced) return
     const rect = e.currentTarget.getBoundingClientRect()
-    const dx = touch.current === null ? undefined : (e.clientX - touch.current) / 100
+    const start = touch.current
+    const dx = start ? (e.clientX - start.x) / 100 : undefined
+    if (e.pointerType !== "mouse") {
+      if (!start) return
+      if (!start.dragging) {
+        const distance = Math.abs(e.clientX - start.x)
+        if (distance < 10 || distance <= Math.abs(e.clientY - start.y)) return
+        start.dragging = true
+      }
+    }
     if (flight.current) return flight.current.aim(e.clientX-rect.left, e.clientY-rect.top, dx)
     const x = Math.max(-1, Math.min(1, dx ?? (e.clientX - rect.left) / rect.width * 2 - 1))
     const y = (e.clientY - rect.top) / rect.height * 2 - 1
@@ -145,12 +154,25 @@ export function BlackHoleCanvas({ open = false }: {open?: boolean}) {
   return <div ref={scene} aria-hidden="true" className="scene" data-still={reduced}
     onPointerDown={e => {
       if (!e.isPrimary || e.button !== 0 || open || reduced) return
-      if (e.pointerType !== "mouse") touch.current = e.clientX
+      if (e.pointerType !== "mouse") {
+        touch.current = { x: e.clientX, y: e.clientY, dragging: false }
+        return
+      }
       steer(e)
       flight.current?.press(true)
     }}
     onPointerMove={steer} onPointerLeave={release} onPointerCancel={release}
-    onPointerUp={e => e.pointerType === "mouse" ? flight.current?.press(false) : release()}>
+    onPointerUp={e => {
+      if (!e.isPrimary) return
+      if (e.pointerType === "mouse") return flight.current?.press(false)
+      const start = touch.current
+      if (start && !start.dragging && Math.hypot(e.clientX-start.x, e.clientY-start.y) < 10) {
+        const rect = e.currentTarget.getBoundingClientRect()
+        flight.current?.aim(e.clientX-rect.left, e.clientY-rect.top)
+        flight.current?.press(true)
+      }
+      release()
+    }}>
     <div className="space" ref={space}>
       <img src={base + "assets/black-hole/poster-desktop.webp"} alt="" width="1440" height="900" fetchPriority="high" />
       <canvas ref={canvas} className={live ? "ready" : ""}/>

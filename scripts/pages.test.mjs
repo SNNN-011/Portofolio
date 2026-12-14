@@ -103,7 +103,7 @@ test("Kontrol demo, studi kasus, profil dan mode album tersedia sejak render awa
   }
   assert.equal(values(home, /<button [^>]*aria-expanded="false"[^>]*aria-controls="demo-[^"]+"/g).length, controls.length)
   assert.match(home, /aria-label="Sisi lain Yasin"/)
-  const actions = ["Contoh transaksi berikutnya", "Ketik pesan transaksi", "Pilih foto", "Jalankan simulasi", "Ikuti alur pengajuan"]
+  const actions = ["Ganti pesan, contoh transaksi berikutnya", "Ketik pesan transaksi", "Pilih foto", "Jalankan simulasi", "Ikuti alur pengajuan"]
   for (const [i, path] of cases.entries()) {
     const html = site.get(path)
     assert.ok(html.includes(actions[i]), path)

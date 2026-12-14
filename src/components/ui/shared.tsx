@@ -23,7 +23,7 @@ export function Label({ children }: { children: ReactNode }) {
 }
 
 export function MailLink() {
-  return <a href={email.href} className="text-link">Kirim email <Arrow /></a>
+  return <a href={email.href} className="text-link">Kirim email</a>
 }
 
 export function External({ href, children, className = "text-link", label }: {
@@ -114,7 +114,7 @@ export function Header({ variant, explore }: { variant: "home" | "case" | "album
             const id = label.toLowerCase()
             return <a key={id} className="nav-link" href={"#" + id} onClick={()=>setMenu(false)}
               aria-current={active === id ? "location" : undefined}>
-              <span aria-hidden="true" className="mono">{number(index+1)}</span>{label}<Arrow/>
+              <span aria-hidden="true" className="mono">{number(index+1)}</span>{label}
             </a>
           })}
         </div>

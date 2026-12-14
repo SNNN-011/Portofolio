@@ -6,12 +6,12 @@ import { NanoDemo, ProjectVisual, Thumbnail } from "@/components/ui/ProjectVisua
 import { projectUrl } from "@/pages"
 
 function ProjectLink({ project, detail = false }: { project: Project, detail?: boolean }) {
-  const className = detail ? "pill" : "text-link"
+  const className = detail ? "pill" : "action-key action-mail"
   if (project.repo) return <External href={project.repo} className={className} label={"Lihat GitHub " + project.name}>
     {detail ? "Lihat GitHub" : "GitHub"}
   </External>
   return <a className={className} href={email.href + "?subject=" + encodeURIComponent("Tentang " + project.name)}
-    aria-label={"Tanya Yasin tentang " + project.name + " lewat email"}>{detail ? "Tanya Yasin" : "Tanya"} <Arrow /></a>
+    aria-label={"Tanya Yasin tentang " + project.name + " lewat email"}>Tanya Yasin</a>
 }
 
 function ProjectName({ project }: { project: Project }) {
@@ -39,7 +39,7 @@ function WorkEntry({ project, index }: { project: Project, index: number }) {
       <Thumbnail project={project}/>
       <div className="row-text">
         <h3 className="display"><a href={projectUrl(project)}>
-          <ProjectName project={project}/><Arrow/>
+          <ProjectName project={project}/>
         </a></h3>
         <p>{STORIES[project.preview].summary}</p>
       </div>
@@ -52,7 +52,7 @@ function WorkEntry({ project, index }: { project: Project, index: number }) {
     <div id={id} ref={panel} className="demo-panel" hidden={!open}>
       {open && <>
         <ProjectVisual project={project}/>
-        <a className="text-link" href={projectUrl(project)}>Baca studi kasus <Arrow/></a>
+        <a className="action-key action-light" href={projectUrl(project)}>Baca studi kasus</a>
       </>}
     </div>
   </article>
@@ -71,7 +71,7 @@ export function Projects() {
       <p>Catat pengeluaran cukup dengan mengirim pesan. Nano-Money mengenali nominal dan kategori, bahkan saat ponselmu sedang offline.</p>
       <NanoDemo />
       <div className="actions">
-        <a className="pill" href={projectUrl(main)}>Baca studi kasus <Arrow /></a>
+        <a className="action-key action-light" href={projectUrl(main)}>Baca studi kasus</a>
         <ProjectLink project={main} />
       </div>
     </article>

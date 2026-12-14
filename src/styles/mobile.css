@@ -17,7 +17,6 @@
   .platform { display: none }
   .case-heading .pill { padding-inline: 1rem }
   .visual .display { font-size: 1.85rem }
-  .visual.slang .display { font-size: 2.2rem }
   .visual.slang dd { font-size: 1.22em }
   .sample-choice > div { gap: .5rem }
   .sample-choice button { min-height: 44px; font-size: .925rem }
@@ -98,7 +97,7 @@
   .sample-choice { padding: 17px 14px; gap: .8rem }
   .sample-choice .display { display: none }
   .sample-choice button { font-size: .86rem; padding-inline: 1.04em }
-  .visual .display, .visual.slang .display { font-size: clamp(22px,6.3vw,32px) }
+  .visual .display { font-size: clamp(22px,6.3vw,32px) }
   .visual .mono { font-size: .69rem }
   .visual .device .mono { font-size: .72em }
   .visual.slang .wave { height: 73px }

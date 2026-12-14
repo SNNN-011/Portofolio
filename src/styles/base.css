@@ -94,7 +94,7 @@ button:active, .pill:active { scale: .975 }
   flex-direction: column;
   justify-content: center;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
 }
 .scene { position: absolute; inset: 0; overflow: hidden; z-index: -1; touch-action: pan-y pinch-zoom; background: var(--bg); user-select: none }
 .space, .missing::before {
@@ -114,7 +114,7 @@ button:active, .pill:active { scale: .975 }
 .intro { position: relative; padding-block: calc(var(--header) + 2rem) 2rem; pointer-events: none }
 @media (min-width: 768px) {
   .space {
-    width: max(100%, 990px, 160dvh);
+    width: max(100%, 990px, 160svh);
     top: min(0px, max(-2vw, 50% - 31.25vw));
   }
 }

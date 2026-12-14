@@ -100,11 +100,10 @@ export function createFlight(scene: HTMLDivElement, space: HTMLDivElement, sky: 
     x+=(targetX-x)*follow
     y+=(targetY-y)*follow
     phase+=dt*(.68+speed*3.7+entry*3.5)
-    const scroll=Math.min(1,Math.max(0,window.scrollY/height))
-    const rotation=Math.sin(elapsed*.5)*1.6+x*3.2+speed*5.2-entry*9-scroll*5
-    const zoom=1.085+.018*Math.sin(elapsed*.73)+entry*.23+speed*.19+scroll*.1
+    const rotation=Math.sin(elapsed*.5)*1.6+x*3.2+speed*5.2-entry*9
+    const zoom=1.085+.018*Math.sin(elapsed*.73)+entry*.23+speed*.19
     const dx=imageWidth*(.021*x+.006*Math.sin(elapsed*.42))
-    const dy=height*(.055*y+.012*Math.cos(elapsed*.65)+.14*scroll)
+    const dy=height*(.055*y+.012*Math.cos(elapsed*.65))
     space.style.transform=`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${zoom.toFixed(4)}) rotate(${rotation.toFixed(2)}deg)`
     motion(x+Math.sin(elapsed*.34)*.16,speed+entry*.55)
     if(ctx) draw(ctx,originX+dx,originY+dy,-.29+rotation*Math.PI/180,entry)

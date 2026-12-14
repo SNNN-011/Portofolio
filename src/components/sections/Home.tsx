@@ -16,7 +16,7 @@ export function Home({ orbit }: { orbit: boolean }) {
           <span key={i} aria-hidden="true" className="glyph" style={{animationDelay: i * 47 + "ms"}}>{char === " " ? "\u00a0" : char}</span>)}</h1>
         <p className="lead">Saya membuat aplikasi web dan mobile dengan AI yang memahami percakapan.</p>
         <div className="hero-actions">
-          <a className="action-key action-light" href="#karya">Lihat karya <Arrow dir="down"/></a>
+          <a className="action-key action-light work-link" href="#karya">Lihat karya</a>
           <a className="action-key action-mail" href={email.href}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round">
               <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6.5 7.7 6a2.1 2.1 0 0 0 2.6 0l7.7-6"/>

@@ -149,3 +149,6 @@
   .project-row:is(:hover,:focus-within) :is(.project-name,.row-text p,.thumb) { transform:none }
 }
 @media(forced-colors:active) { .profile .profile-copy .display { color:CanvasText } }
+@media (pointer:coarse), (max-width:767px) {
+  .section-bar.is-in, .featured.is-in, .featured .nano.is-in .device { animation:none }
+}

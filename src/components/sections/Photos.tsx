@@ -62,8 +62,8 @@ export function Photos({ album = false }: { album?: boolean }) {
         <p>{album ? `${PHOTOS.length} foto pilihan. Diolah dengan Lightroom dan Photoshop.` : "Catatan visual dari jalan, perjalanan, dan cahaya yang saya temui."}</p>
       </div>
       <div className="actions">
-        <button className="text-link" type="button" onClick={compare}>Bandingkan warna <Arrow/></button>
-        {!album && <a className="pill" href={albumUrl}>Lihat {PHOTOS.length} foto <Arrow/></a>}
+        <button className="action-key action-mail" type="button" onClick={compare}>Bandingkan warna</button>
+        {!album && <a className="action-key action-light" href={albumUrl}>Lihat {PHOTOS.length} foto</a>}
       </div>
     </div>
     {album && <div className="gallery-options">

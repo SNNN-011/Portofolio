@@ -140,7 +140,7 @@ export function OrbitProjects({ close }: { close: () => void }) {
           </div>
           <div className="orbit-actions">
             <button className="round previous" type="button" aria-label="Karya sebelumnya" onClick={()=>step(-1)}><Arrow dir="left"/></button>
-            <a href={projectUrl(project)} className="action-key action-light">Baca studi kasus <Arrow/></a>
+            <a href={projectUrl(project)} className="action-key action-light">Baca studi kasus</a>
             <button className="round following" type="button" aria-label="Karya berikutnya" onClick={()=>step(1)}><Arrow dir="right"/></button>
           </div>
         </div>
