@@ -1,108 +1,109 @@
-import * as React from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { PROJECTS, type Project } from "@/data/projects"
-import { PREVIEWS } from "@/components/ui/project-previews"
+import { STORIES } from "@/data/stories"
+import { Arrow, email, External, Label, number } from "@/components/ui/shared"
+import { NanoDemo, ProjectVisual, Thumbnail } from "@/components/ui/ProjectVisual"
+import { projectUrl } from "@/pages"
 
-const LABEL = "text-[11px] uppercase tracking-[0.18em] text-ink-faint"
-
-function Stack({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-5 flex flex-wrap gap-1.5">
-      {items.map((s) => (
-        <li key={s} className="rounded-full border border-line px-2.5 py-1 text-[11px] text-ink-faint">
-          {s}
-        </li>
-      ))}
-    </ul>
-  )
+function ProjectLink({ project, detail = false }: { project: Project, detail?: boolean }) {
+  const className = detail ? "pill" : "text-link"
+  if (project.repo) return <External href={project.repo} className={className} label={"Lihat GitHub " + project.name}>
+    {detail ? "Lihat GitHub" : "GitHub"}
+  </External>
+  return <a className={className} href={email.href + "?subject=" + encodeURIComponent("Tentang " + project.name)}
+    aria-label={"Tanya Yasin tentang " + project.name + " lewat email"}>{detail ? "Tanya Yasin" : "Tanya"} <Arrow /></a>
 }
 
-function RepoLink({ href }: { href: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-ink underline-offset-[5px] transition-colors hover:text-accent-text hover:underline"
-    >
-      Lihat repositori
-      <span aria-hidden="true" className="text-ink-faint">↗</span>
-    </a>
-  )
+function ProjectName({ project }: { project: Project }) {
+  return <span className="project-name" style={{ "--name": "title-" + project.id } as CSSProperties}>
+    {project.name}
+  </span>
 }
 
-function Body({ p }: { p: Project }) {
-  return (
-    <>
-      <p className="text-[11px] uppercase tracking-[0.16em] text-ink-faint">{p.badge}</p>
-      <h3 className="mt-3 font-display text-[clamp(1.5rem,2.4vw,2rem)] font-light leading-tight tracking-[-0.03em] text-ink">{p.name}</h3>
-      <p className="mt-2 text-[13.5px] text-ink-soft">{p.tagline}</p>
-      <p className="mt-3 text-[13.5px] leading-[1.7] text-ink-soft">{p.description}</p>
-      <Stack items={p.stack} />
-      <RepoLink href={p.repo} />
-    </>
-  )
+function WorkEntry({ project, index }: { project: Project, index: number }) {
+  const [open, setOpen] = useState(false)
+  const row = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const id = "demo-" + project.id
+  useEffect(() => {
+    if (!open || !row.current || !panel.current) return
+    // Keep the project title and toggle together below the sticky header.
+    const header = document.querySelector(".site-header")?.clientHeight ?? 0
+    const limit = row.current.getBoundingClientRect().top - header
+    const overflow = panel.current.getBoundingClientRect().bottom - window.innerHeight
+    if (limit < 0 || overflow > 0) window.scrollBy({ top: Math.min(limit, Math.max(0, overflow)) })
+  }, [open])
+  return <article className="project-entry">
+    <div className="project-row" ref={row}>
+      <span className="mono">{number(index)}</span>
+      <Thumbnail project={project}/>
+      <div className="row-text">
+        <h3 className="display"><a href={projectUrl(project)}>
+          <ProjectName project={project}/><Arrow/>
+        </a></h3>
+        <p>{STORIES[project.preview].summary}</p>
+      </div>
+      <button type="button" className="demo-toggle" aria-expanded={open}
+        aria-controls={id} aria-label={(open ? "Tutup demo " : "Coba demo ") + project.name}
+        onClick={() => setOpen(!open)}>
+        {open ? "Tutup demo" : "Coba demo"} <span aria-hidden="true"/>
+      </button>
+    </div>
+    <div id={id} ref={panel} className="demo-panel" hidden={!open}>
+      {open && <>
+        <ProjectVisual project={project}/>
+        <a className="text-link" href={projectUrl(project)}>Baca studi kasus <Arrow/></a>
+      </>}
+    </div>
+  </article>
 }
 
 export function Projects() {
-  const [feature, ...rest] = PROJECTS
-  const FeaturePreview = PREVIEWS[feature.preview]
-
-  return (
-    <section id="karya" className="mx-auto max-w-[1400px] px-6 py-24 md:px-10 md:py-32">
-      <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-        <p className={`${LABEL} md:col-span-3`}>Karya</p>
-
-        <div className="md:col-span-10">
-          <h2 data-reveal className="font-display text-[clamp(1.9rem,3.6vw,2.9rem)] font-light tracking-[-0.03em] text-ink">
-            Lima proyek, semuanya bisa dibaca kodenya.
-          </h2>
-          <p data-reveal className="mt-4 max-w-xl text-[15px] leading-[1.75] text-ink-soft">
-            Tiap kartu memperlihatkan potongan cara pakainya.
-          </p>
-
-          <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <article
-              id="nano-money-card"
-              data-reveal
-              className="relative rounded-2xl border border-line bg-surface p-6 md:p-8 lg:col-span-2"
-            >
-              {/* Pantulan berkas LaserFlow di permukaan kartu. Shader-nya
-                  berhenti di tepi kartu (area surface di-mask), jadi cahaya
-                  yang "tumpah" ke atas kartu dibuat di sini. */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-56 rounded-t-2xl"
-                style={{
-                  background:
-                    "radial-gradient(58% 100% at 80% 0%, rgba(255,255,255,0.26), transparent 72%)",
-                }}
-              />
-              <div className="relative grid gap-8 lg:grid-cols-2 lg:items-center">
-                <div>
-                  <Body p={feature} />
-                </div>
-                <div className="min-h-[280px] overflow-hidden">
-                  <FeaturePreview />
-                </div>
-              </div>
-            </article>
-
-            {rest.map((p) => {
-              const Preview = PREVIEWS[p.preview]
-              return (
-                <article key={p.id} data-reveal className="flex flex-col rounded-2xl border border-line bg-surface">
-                  <div className="h-[200px] shrink-0 overflow-hidden p-3">
-                    <Preview />
-                  </div>
-                  <div className="flex flex-1 flex-col px-6 pb-6 pt-4 md:px-7 md:pb-7">
-                    <Body p={p} />
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
+  const [main, ...rest] = PROJECTS
+  return <section className="wrap work" id="karya" aria-labelledby="work-title">
+    <div className="section-bar">
+      <h2 id="work-title"><Label>Karya pilihan</Label></h2>
+      <span className="mono work-count">{number(PROJECTS.length)} proyek</span>
+    </div>
+    <article className="featured" id="nano-money-card">
+      <h3 className="display"><a href={projectUrl(main)}><ProjectName project={main}/></a></h3>
+      <span className="mono">Android &nbsp; / &nbsp; AI di perangkat</span>
+      <p>Catat pengeluaran cukup dengan mengirim pesan. Nano-Money mengenali nominal dan kategori, bahkan saat ponselmu sedang offline.</p>
+      <NanoDemo />
+      <div className="actions">
+        <a className="pill" href={projectUrl(main)}>Baca studi kasus <Arrow /></a>
+        <ProjectLink project={main} />
       </div>
-    </section>
-  )
+    </article>
+    {rest.map((p,i) => <WorkEntry project={p} key={p.id} index={i+2}/>)}
+  </section>
+}
+
+export function ProjectDetail({ project }: { project: Project }) {
+  const i = PROJECTS.indexOf(project)
+  const next = PROJECTS[(i + 1) % PROJECTS.length]
+  const story = STORIES[project.preview]
+  return <article className="case">
+    <div className="wrap">
+      <div className="case-heading">
+        <p className="mono">{number(i+1)} &nbsp; / &nbsp; {number(PROJECTS.length)} &nbsp;&nbsp; {story.type}</p>
+        <h1 className="display"><ProjectName project={project}/></h1>
+        <p className="case-sub">{story.title}</p>
+        <ProjectLink project={project} detail />
+      </div>
+      <figure>
+        <ProjectVisual project={project} />
+        <figcaption className="mono">Demo interaktif &nbsp; / &nbsp; {project.name}</figcaption>
+      </figure>
+      <section><h2>Konteks</h2><p>{story.overview}</p></section>
+      <section><h2>Cara kerja</h2><p>{story.tech}</p></section>
+      <section><h2>Teknologi</h2><p>{project.stack.join("  ·  ")}</p></section>
+    </div>
+    <a href={projectUrl(next)} className="next paper"><div className="wrap">
+      <div className="next-label"><span className="mono">Karya selanjutnya</span>
+        <span className="mono">{number(PROJECTS.indexOf(next)+1)} / {number(PROJECTS.length)}</span>
+      </div>
+      <div className="display"><Thumbnail project={next}/><ProjectName project={next}/><Arrow dir="right" /></div>
+    </div></a>
+  </article>
 }

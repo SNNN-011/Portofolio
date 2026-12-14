@@ -1,0 +1,168 @@
+@media (max-width: 1050px) {
+  .nav { gap: 3.3vw }
+  .hero::after { content: ""; pointer-events: none; position: absolute; inset: 0; background: linear-gradient(90deg,#060607a6 42%, transparent 74%); z-index: -1 }
+  .space, .missing::before { right: min(0px, calc((100vw - 990px) / 2)) }
+  .missing::after { background: linear-gradient(90deg,#060607e8 28%,#060607b8 53%,transparent 85%) }
+  .hero { min-height: 590px }
+  .intro { padding-top: 159px }
+  .intro h1 { font-size: 10.8vw }
+  .lead { max-width: min(21em, 45vw) }
+  .featured { grid-template-columns: 46% 50% }
+  .featured .actions { gap: 1rem }
+  .feature .pill, .actions .pill { padding-inline: 1.2em }
+  .sample-index { display: none }
+  .profile-grid { grid-template-columns: 21% 1fr }
+  .prose { gap: 3vw }
+  .profile .mono { font-size: .73rem }
+  .photo-head .actions { flex-direction: column-reverse; gap: .5rem }
+  .album .photo-grid { grid-template-columns: repeat(3,1fr) }
+  .platform { display: none }
+  .case-heading .pill { padding-inline: 1rem }
+  .visual .display { font-size: 1.85rem }
+  .visual.slang .display { font-size: 2.2rem }
+  .visual.slang dd { font-size: 1.22em }
+  .sample-choice > div { gap: .5rem }
+  .sample-choice button { min-height: 44px; font-size: .925rem }
+  .demo-art { min-height: 354px }
+}
+@media (max-width: 767px) {
+  :root { --gutter: clamp(18px,6.15vw,34px); --header: 76px }
+  .wrap { max-width: 580px }
+  .mono, .eyebrow { font-size: .75rem }
+  .eyebrow { gap: .8rem }
+  .orbit { width: 24px; height: 24px }
+  .nav { justify-content: space-between; gap: 0; font-size: .94rem }
+  .sub-header .brand { display: none }
+  .sub-header .nav { font-size: 1rem }
+  .hero { --sky: clamp(235px,min(89vw,43svh),425px); min-height: 0 }
+  .scene { height: var(--sky) }
+  .space, .missing::before { top: -6px; width: max(100%,var(--sky) * 2.13); right: 0 }
+  .scene::after, .missing::after {
+    background: linear-gradient(0deg, var(--bg) 2%,#08080973 21%,transparent 44%),
+      linear-gradient(180deg,#050505 0%,#050505cf 17%,transparent 40%);
+  }
+  .hero::after, .role::before { display: none }
+  .intro { padding: calc(var(--sky) + 23px) 0 52px }
+  .role { font-size: clamp(.66rem,3.05vw,.82rem); letter-spacing: .065em; gap: .9em }
+  .intro h1 { font-size: clamp(62px,21.75vw,128px); margin-block: .09em .15em; letter-spacing: -.033em }
+  .lead { max-width: 22em; font-size: clamp(1.06rem,4.56vw,1.25rem); line-height: 1.48 }
+  .pill { min-height: 50px; gap: .95em }
+  .actions { gap: clamp(1rem,7.9vw,40px) }
+  .actions .pill { padding-inline: 1.48em }
+  .section-bar { padding-top: 23px }
+  .featured { display: flex; flex-direction: column; padding-block: 23px 48px }
+  .featured h3 { margin-block: 0; font-size: clamp(42px, 12.6vw,62px) }
+  .featured > .mono { display: none }
+  .featured > p { font-size: 1.06rem; margin-block: .6rem 1.44rem; max-width: 28em }
+  .featured .actions { margin-top: 1.85rem; gap: 7.5vw; font-size: .96rem }
+  .featured .nano { width: 100% }
+  .demo-art { min-height: 0; height: clamp(280px,74vw,388px) }
+  .device { top: 6%; width: clamp(192px,60cqw,276px); font-size: clamp(10.5px,3.38cqw,15px); border-width: 4px }
+  .thumb { display: none }
+  .project-row h3.display { font-size: clamp(25px,7.5vw,36px); line-height: 1.16; text-wrap: pretty }
+  .project-row .mono { margin-top: .5em }
+  .project-row p { margin-top: .8rem; line-height: 1.45; text-wrap: pretty }
+  .work { padding-bottom: 36px }
+  .profile { padding-block: 36px 45px }
+  .profile-grid, .prose { display: block }
+  .profile-grid > .mono { display: none }
+  .profile .display { font-size: clamp(26px,6.65vw,39px); line-height: 1.23; margin-block: 2.1rem 1.75rem; text-wrap: pretty }
+  .prose p + p { margin-top: 1.1rem }
+  .contact { padding-block: 36px 24px; position: relative }
+  .contact h2 { font-size: clamp(49px,15vw,77px); line-height: 1.04; margin-block: 34px 24px; text-wrap: pretty }
+  .address { gap: .4rem; justify-content: space-between; max-width: 440px }
+  .address a { gap: .5em; font-size: clamp(18px,5.86vw,29px) }
+  .address .round { width: 44px; height: 44px }
+  .social { gap: 7vw; margin-block: 29px 26px }
+  .top { position: absolute; right: 0; bottom: 14px }
+  .colophon { font-size: .64rem; padding-top: 27px }
+  .colophon > span + span { display: none }
+  .missing { --sky: clamp(288px,89vw,420px); padding-top: calc(var(--sky) + 1rem) }
+  .missing::before { mask-image: linear-gradient(#000 43%,transparent 75%) }
+  .missing::after { height: var(--sky) }
+  .missing img { top: 18px; width: 44px; height: 44px }
+  .missing p:not(.mono) { font-size: 1.0625rem }
+
+  .case-heading { display: block; padding: 30px 0 19px }
+  .case-heading h1 { font-size: clamp(35px,10.8vw,54px); margin: .38em 0 .4em -.02em; text-wrap: pretty }
+  .case-heading .pill { border: 0; min-height: 44px; padding: 0; gap: .6em; margin-top: .42rem }
+  .case-sub { font-size: 1.125rem; line-height: 1.4 }
+  .case section { display: block; padding: 1.4rem 0 2.35rem }
+  .case section p { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5 }
+  .case figcaption { font-size: .69rem; margin: 1rem 0 2.9rem }
+  .next { padding: 3rem 0 3.5rem }
+  .next .display { font-size: clamp(29px,8vw,42px); gap: 1rem }
+  .visual, .visual.promptgen, .visual.verifier, .visual.leave { grid-template-columns: 1fr }
+  .sample-choice, .visual.slang > div, .promptgen .prompt-copy { padding: 22px; gap: 1.3rem }
+  .sample-choice { padding: 17px 14px; gap: .8rem }
+  .sample-choice .display { display: none }
+  .sample-choice button { font-size: .86rem; padding-inline: 1.04em }
+  .visual .display, .visual.slang .display { font-size: clamp(22px,6.3vw,32px) }
+  .visual .mono { font-size: .69rem }
+  .visual .device .mono { font-size: .72em }
+  .visual.slang .wave { height: 73px }
+  .slang dl > div { padding-block: 1.1rem; font-size: 1rem }
+  .slang dd { font-size: 1.14rem }
+  .visual.promptgen .scan { height: clamp(205px,55vw,315px) }
+  .visual.verifier { padding: 17px }
+  .visual .layers { height: 145px; max-height: none }
+  .report { padding: 22px 19px; font-size: .925rem }
+  .report p:first-child { margin-bottom: 2rem }
+
+  .photos { padding-block: 42px 58px }
+  .photos:not(.album) { display: grid; grid-template-columns: 1fr }
+  .photos:not(.album) .photo-head { display: contents }
+  .photo-head .display { font-size: clamp(47px,12.5vw,65px); margin: .62em 0 .35em }
+  .photo-head p { margin-bottom: 2rem }
+  .photo-head .actions { flex-direction: row-reverse; justify-content: space-between; margin-top: 2rem; gap: .38rem; font-size: .94rem }
+  .photos:not(.album) .actions { order: 1 }
+  .photo-grid { grid-template-columns: .85fr 1fr; gap: .66rem }
+  .photos:not(.album) .photo-grid { grid-template-rows: 1.25fr 1fr; aspect-ratio: 1.3 }
+  .photos:not(.album) .photo:first-child { grid-row: span 2 }
+  .photos:not(.album) .caption, .album .caption .mono { display: none }
+  .photos:not(.album) .crop { height: 100%; position: relative }
+  .photos:not(.album) .crop img { position: absolute; inset: 0 }
+  .album { padding-top: 0 }
+  .album .photo-head { display: block; margin-bottom: 1.75rem }
+  .album .photo-head .actions { justify-content: start; margin-top: 0 }
+  .album .photo-head p { margin-bottom: .5rem }
+  .album .photo-grid { grid-template-columns: repeat(2,1fr); row-gap: 1.6rem }
+  .album .crop, .grade-tile { aspect-ratio: 165/190 }
+  .album .photo { gap: .6rem; font-size: .9rem }
+  .grade-tile { padding: 1rem .65rem }
+  .grade-tile .display { font-size: clamp(20px,5.9vw,32px); letter-spacing: -.04em }
+  .viewer { --bar: 78px }
+  .viewer-inner { width: 100%; grid-template-rows: var(--bar) 1fr 65px 88px; grid-template-areas: "toolbar" "photo" "title" "."; position: relative }
+  .viewer-toolbar { padding-inline: var(--gutter); gap: .8rem }
+  .viewer .round { width: 46px; height: 46px }
+  .viewer-stage { display: flex; justify-content: center; min-height: 0; align-items: stretch }
+  .viewer-image { width: calc(100% - 28px) }
+  .viewer-stage button { position: absolute; left: calc(50% - 61px); bottom: 23px; z-index: 1 }
+  .viewer-stage .next-photo { left: calc(50% + 15px) }
+  .viewer h2 { font-size: 1.55rem }
+  .autoplay { font-size: .92rem }
+  .grading .viewer-inner { grid-template-columns: 100%; grid-template-rows: 73px auto clamp(270px,49svh,560px) auto auto; grid-template-areas: "toolbar" "title" "photo" "options" "notes"; padding-bottom: 24px; min-height: auto; height: auto }
+  .grading h2 { padding: 1rem; text-align: center; font-size: 1.37rem }
+  .grading .viewer-stage { position: relative; padding: 0 }
+  .grading .viewer-image { width: calc(100% - 112px) }
+  .grading .viewer-stage button { left: 6px; top: calc(50% - 23px); bottom: auto }
+  .grading .viewer-stage .next-photo { right: 6px; left: auto }
+  .grade-options { justify-content: center; margin: 1.22rem 0 1.7rem; gap: 8px }
+  .grade-options button { min-width: min(37vw,148px); padding-inline: .95rem }
+  .grade-notes { margin: auto var(--gutter); border-top: 1px solid var(--line); padding: 1.32rem 0 0; font-size: 1rem }
+  .grade-notes .mono { margin-top: 1.56rem }
+}
+@media (max-width: 374px) {
+  .intro h1 { font-size: 21vw }
+  .intro { padding-bottom: 38px }
+  .actions { font-size: .89rem; gap: .83rem }
+  .actions .pill { padding-inline: 1.1em; gap: .68em }
+  .featured .actions, .photo-head .actions { font-size: .885rem; gap: .6rem }
+  .photos:not(.album) .photo-head .actions { flex-direction: column-reverse; align-items: stretch; margin-top: 1.4rem }
+  .colophon .place { display: none }
+  .photo-head .actions .pill { padding-inline: .9em }
+  .sample-choice button { font-size: .8125rem; padding-inline: .7rem }
+  .address a { font-size: 1.14rem }
+  .album .grade-tile { padding-inline: .5rem }
+  .viewer-toolbar { gap: .57rem }
+}

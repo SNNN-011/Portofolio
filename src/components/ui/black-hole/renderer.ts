@@ -26,57 +26,32 @@ const MAX_FRAME_DT_S = 0.1;
 
 const FRAME_PACING_EPSILON_MS = 2;
 
-const MOBILE_QUERY = "(max-width: 767px)";
-
 /** Jumlah frame lambat/cepat berturut-turut sebelum skala internal diubah. */
 const SLOW_FRAMES_BEFORE_DOWNGRADE = 40;
 const FAST_FRAMES_BEFORE_UPGRADE = 240;
 
 interface RendererOptions {
   canvas: HTMLCanvasElement;
+  onFailure: () => void;
 }
 
 type RenderSize = { width: number; height: number };
 
-export function createRenderer({ canvas }: RendererOptions) {
+export function createRenderer({ canvas, onFailure }: RendererOptions) {
   const quality = createQuality();
   let scale = quality.scale;
   const minFrameIntervalMs = 1000 / quality.fps - FRAME_PACING_EPSILON_MS;
 
   /** Ukuran buffer GPU: ukuran CSS dikali skala kualitas. */
-  const bufferSize = (width: number, height: number): [number, number] => [
-    Math.max(1, Math.round(width * scale)),
-    Math.max(1, Math.round(height * scale)),
-  ];
+  const bufferSize = (width: number, height: number): [number, number] => {
+    const pixels = quality.fps === 30 ? 440_000 : 1_400_000;
+    const factor = Math.min(scale, Math.sqrt(pixels / (width * height)));
+    return [Math.max(1, Math.round(width * factor)), Math.max(1, Math.round(height * factor))];
+  };
 
   const settings = defaultHeroSettings();
-  const desktopLayout = {
-    centerX: settings.centerX,
-    centerY: settings.centerY,
-    cameraRoll: settings.cameraRoll,
-    mouseYaw: settings.mouseYaw,
-    centerFade: settings.centerFade,
-    fov: settings.fov,
-  };
-  const mobileQuery = window.matchMedia(MOBILE_QUERY);
-  const applyResponsiveLayout = () => {
-    Object.assign(
-      settings,
-      mobileQuery.matches
-        ? {
-            centerX: 0,
-            centerY: 0,
-            cameraRoll: 0,
-            mouseYaw: 0,
-            // Layar portrait menyempitkan sudut pandang horizontal; fov dikecilkan
-            // supaya black hole tidak memenuhi seluruh lebar layar.
-            fov: 2.1,
-            centerFade: 1,
-          }
-        : desktopLayout
-    );
-  };
-  applyResponsiveLayout();
+  // Poster dan canvas berbagi komposisi 16:10. CSS memotong sisi kiri di HP.
+  let paused = false;
   const bloomScale = Math.min(Math.max(window.devicePixelRatio, 1), 2) / 2;
   settings.bloom.radius *= bloomScale;
   settings.bloom.strength *= bloomScale;
@@ -102,39 +77,18 @@ export function createRenderer({ canvas }: RendererOptions) {
   let pendingSize: RenderSize | undefined;
   let forceBake = true;
   let pointerXNormalized = 0;
+  let acceleration: number | undefined;
   let currentSceneYaw = 0;
   let lastYawAt: number | undefined;
 
-  const onLayoutChange = () => {
-    applyResponsiveLayout();
-    forceBake = true;
-  };
-  mobileQuery.addEventListener("change", onLayoutChange);
-
-  const onPointerMove = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
-    const width = Math.max(window.innerWidth, 1);
-    pointerXNormalized = Math.min(
-      1,
-      Math.max(-1, (event.clientX / width) * 2 - 1)
-    );
-  };
-
-  const recenterPointer = () => {
-    pointerXNormalized = 0;
-  };
-  const onPointerOut = (event: PointerEvent) => {
-    if (event.relatedTarget === null) recenterPointer();
-  };
   const onVisibilityChange = () => {
-    if (document.hidden) recenterPointer();
     documentVisible = !document.hidden;
     reconcileLoop();
   };
 
   function reconcileLoop(): void {
     if (!started || !gpu || !api) return;
-    const shouldRun = !disposed && documentVisible && canvasIntersecting;
+    const shouldRun = !disposed && !paused && documentVisible && canvasIntersecting;
     if (shouldRun === Boolean(loop)) return;
     if (shouldRun) {
       lastFrameAt = undefined;
@@ -184,8 +138,9 @@ export function createRenderer({ canvas }: RendererOptions) {
         lastPresentedAt = timestamp;
         try {
           vgpu.frame(activeGpu, renderFrame);
-        } catch (error) {
-          handleFailure(error);
+        } catch {
+          handleFailure();
+          return;
         }
         if (slowFrames >= SLOW_FRAMES_BEFORE_DOWNGRADE && scale > quality.minScale) {
           retune(Math.max(quality.minScale, scale - 0.1));
@@ -208,8 +163,8 @@ export function createRenderer({ canvas }: RendererOptions) {
   }
 
   const advanceAnimationTime = (now: number): number => {
-    animationTime +=
-      lastFrameAt === undefined ? 0 : Math.max(0, (now - lastFrameAt) / 1000);
+    const dt = lastFrameAt === undefined ? 0 : Math.max(0, (now - lastFrameAt) / 1000);
+    animationTime += acceleration === undefined ? dt : Math.min(.1, dt) * (1.85 + acceleration * 9);
     lastFrameAt = now;
     return animationTime;
   };
@@ -220,6 +175,7 @@ export function createRenderer({ canvas }: RendererOptions) {
     const runBake = forceBake;
     forceBake = false;
     if (runBake) setBakeUniforms(effects, targets, settings);
+    if (acceleration !== undefined) settings.disk.brightness = .75 + acceleration * .36;
     setShadeUniforms(
       effects,
       targets,
@@ -277,8 +233,8 @@ export function createRenderer({ canvas }: RendererOptions) {
       targets = nextTargets;
       destroyTargets(previousTargets);
       forceBake = true;
-    } catch (error) {
-      handleFailure(error);
+    } catch {
+      handleFailure();
     }
   };
   const resize = (size: RenderSize) => {
@@ -302,10 +258,6 @@ export function createRenderer({ canvas }: RendererOptions) {
     observer?.disconnect();
     intersection?.disconnect();
     if (typeof window !== "undefined") {
-      mobileQuery.removeEventListener("change", onLayoutChange);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerout", onPointerOut);
-      window.removeEventListener("blur", recenterPointer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     }
     gpu?.dispose();
@@ -342,9 +294,6 @@ export function createRenderer({ canvas }: RendererOptions) {
         ? undefined
         : new ResizeObserver(measure);
     observer?.observe(canvas);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerout", onPointerOut, { passive: true });
-    window.addEventListener("blur", recenterPointer);
     document.addEventListener("visibilitychange", onVisibilityChange);
     if (typeof IntersectionObserver !== "undefined") {
       intersection = new IntersectionObserver(
@@ -366,17 +315,24 @@ export function createRenderer({ canvas }: RendererOptions) {
     reconcileLoop();
   };
 
-  function handleFailure(error: unknown): never {
+  function handleFailure() {
+    if (disposed) return;
     dispose();
-    throw error;
+    onFailure();
   }
 
-  const ready = initialize().catch((error: unknown) => {
-    if (disposed) return;
-    handleFailure(error);
+  const ready = initialize().then(() => !disposed).catch(() => {
+    handleFailure();
+    return false;
   });
-
-  return { ready, dispose };
+  return {
+    ready, dispose,
+    setMotion(value: number, boost?: number) {
+      pointerXNormalized = value;
+      acceleration = boost;
+    },
+    setPaused(value: boolean) { paused = value; reconcileLoop(); },
+  };
 }
 
 function clockMs(): number {

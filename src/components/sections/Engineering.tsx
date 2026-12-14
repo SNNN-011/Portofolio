@@ -63,7 +63,7 @@ function ProjectBody({ p }: { p: Project }) {
         <TechPills items={p.stack} />
       </div>
       <div className="mt-6">
-        <RepoButton href={p.repo} />
+        {p.repo && <RepoButton href={p.repo} />}
       </div>
     </>
   )

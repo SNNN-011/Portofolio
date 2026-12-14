@@ -16,7 +16,7 @@ export type Grade = {
  * kartu 02-04 before-nya sudah melalui pengolahan warna sendiri, jadi bukan RAW.
  * Kalau ada ekspor datar asli, timpa NN-before.webp saja.
  */
-export const GRADES: Grade[] = [
+const entries: Grade[] = [
   {
     id: "01",
     ratio: 0.5621,
@@ -58,3 +58,9 @@ export const GRADES: Grade[] = [
     after: "/assets/grading/04-after.webp",
   },
 ]
+
+export const GRADES = entries.map((grade) => ({
+  ...grade,
+  before: import.meta.env.BASE_URL + grade.before.slice(1),
+  after: import.meta.env.BASE_URL + grade.after.slice(1),
+}))

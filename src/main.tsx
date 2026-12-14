@@ -1,10 +1,17 @@
 import { StrictMode } from "react"
-import { createRoot } from "react-dom/client"
+import { createRoot, hydrateRoot } from "react-dom/client"
 import App from "./App"
+import { resolvePage } from "./pages"
 import "./app.css"
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-)
+const root = document.getElementById("root")!
+const page = resolvePage(window.location.pathname)
+const content = <StrictMode><App path={page.path} /></StrictMode>
+
+if (root.hasChildNodes()) {
+  hydrateRoot(root, content)
+} else {
+  document.title = page.title
+  document.querySelector('meta[name="description"]')?.setAttribute("content", page.description)
+  createRoot(root).render(content)
+}

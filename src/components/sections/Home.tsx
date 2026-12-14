@@ -1,136 +1,119 @@
-import * as React from "react"
+import { useRef, useState, type CSSProperties } from "react"
 import { BlackHoleCanvas } from "@/components/ui/black-hole-canvas"
+import { Arrow, email, External, Label } from "@/components/ui/shared"
 import { LINKS } from "@/data/projects"
-import { Projects } from "@/components/sections/Projects"
-import { Photos } from "@/components/sections/Photos"
+import { PHOTOS } from "@/data/photos"
+import { Projects } from "./Projects"
+import { Photos } from "./Photos"
 
-/** Reveal sekali saat masuk viewport. Tidak ada animasi keluar. */
-function useReveal() {
-  React.useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"))
-    if (!("IntersectionObserver" in window)) {
-      nodes.forEach((n) => n.classList.add("is-in"))
-      return
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          entry.target.classList.add("is-in")
-          io.unobserve(entry.target)
-        }
-      },
-      { rootMargin: "-60px 0px -10% 0px" }
-    )
-    nodes.forEach((n) => io.observe(n))
-    return () => io.disconnect()
-  }, [])
+export function Home({ orbit }: { orbit: boolean }) {
+  return <>
+    <section className="hero" id="atas" aria-labelledby="nama">
+      <BlackHoleCanvas open={orbit}/>
+      <div className="wrap intro">
+        <p className="mono role">Software Engineer <span>/</span> AI Developer</p>
+        <h1 id="nama" aria-label="Yasin Anr">{[..."Yasin Anr"].map((char,i) =>
+          <span key={i} aria-hidden="true" className="glyph" style={{animationDelay: i * 47 + "ms"}}>{char === " " ? "\u00a0" : char}</span>)}</h1>
+        <p className="lead">Saya membuat aplikasi web dan mobile dengan AI yang memahami percakapan.</p>
+        <div className="hero-actions">
+          <a className="action-key action-light" href="#karya">Lihat karya <Arrow dir="down"/></a>
+          <a className="action-key action-mail" href={email.href}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round">
+              <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6.5 7.7 6a2.1 2.1 0 0 0 2.6 0l7.7-6"/>
+            </svg>
+            Kirim email
+          </a>
+        </div>
+      </div>
+    </section>
+    <Projects/>
+    <Profile/>
+    <Photos />
+    <Contact />
+  </>
 }
 
-const LABEL = "text-[11px] uppercase tracking-[0.18em] text-ink-faint"
-
-export function Home() {
-  useReveal()
-
-  return (
-    <>
-      {/* ---------- HERO ---------- */}
-      <section id="atas" className="relative isolate min-h-[100svh] overflow-hidden">
-        <BlackHoleCanvas />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[42vh] bg-gradient-to-b from-transparent via-bg/70 to-bg" />
-
-        <div className="relative mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-end px-6 pb-10 pt-28 md:px-10">
-          <h1 className="font-display text-[clamp(3.6rem,15vw,12rem)] font-light leading-[0.86] tracking-[-0.045em] text-white">
-            Yasin Anr
-          </h1>
-
-          <p className="mt-7 max-w-md text-[clamp(0.95rem,1.4vw,1.125rem)] leading-relaxed text-white/65">
-            Software engineer &amp; AI developer.
-          </p>
-
-          <div className="relative mt-16 flex items-end justify-between">
-            <span className={LABEL}>Gulir</span>
-            <span className={LABEL}>2026</span>
-          </div>
+function Profile() {
+  const [photo, setPhoto] = useState(false)
+  const quote = photo
+    ? "Kalau di layar saya memperhatikan jarak antarhuruf, di foto saya mencari cahaya yang pas."
+    : "Saya suka membangun produk dari logika di balik layar sampai ke detail antarmuka."
+  return <section className="profile paper" id="profil" aria-labelledby="profil-title">
+    <div className="wrap profile-grid" data-camera={photo}>
+      <div className="profile-side">
+        <h2 id="profil-title"><Label>Profil</Label></h2>
+        <button className="iris" type="button" onClick={()=>setPhoto(!photo)}
+          aria-label={photo ? "Lihat sisi pemrograman" : "Lihat sisi fotografi"}>
+          <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" strokeWidth=".9" aria-hidden="true">
+            {Array.from({length:26},(_,i)=>
+              <ellipse key={i} cx="120" cy="120" rx="104" ry="42" style={{"--i":i} as CSSProperties}/>)}
+          </svg>
+          {photo ? <img src={PHOTOS[2].small} alt=""/> : <span aria-hidden="true">{"</>"}</span>}
+        </button>
+      </div>
+      <div className="profile-copy">
+        <div className="facets" role="group" aria-label="Sisi lain Yasin">
+          <button type="button" aria-pressed={!photo} onClick={()=>setPhoto(false)}>Kode</button>
+          <button type="button" aria-pressed={photo} onClick={()=>setPhoto(true)}>Fotografi</button>
         </div>
-      </section>
-
-      {/* ---------- PROFIL ---------- */}
-      <section id="profil" className="mx-auto max-w-[1400px] px-6 py-28 md:px-10 md:py-40">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-          <p className={`${LABEL} md:col-span-3`}>Profil</p>
-
-          <div className="md:col-span-10">
-            <p data-reveal className="max-w-4xl font-display text-[clamp(1.55rem,3.2vw,2.6rem)] font-light leading-[1.22] tracking-[-0.02em] text-ink">
-              Building smart web and mobile apps—menggabungkan fondasi software engineering dengan kapabilitas AI modern.
-            </p>
-          </div>
+        <div aria-live="polite"><p className="display" key={quote}>{quote}</p></div>
+        <div className="prose">
+          <p>Saya Yasin, mahasiswa Ilmu Komputer di Universitas Djuanda Bogor. Saya bekerja dengan aplikasi web, Android, dan model bahasa yang bisa berjalan di ponsel.</p>
+          <div><p>Di luar kode, saya memotret dan mengolah warna dengan Lightroom dan Photoshop.</p>
+            <a className="text-link" href={photo ? "#foto" : "#karya"}>{photo ? "Jelajahi foto" : "Jelajahi proyek"} <Arrow dir={photo ? "down" : "up"}/></a></div>
         </div>
-      </section>
+      </div>
+      <span className="mono">Bogor, Indonesia</span>
+    </div>
+  </section>
+}
 
-      {/* ---------- PENDEKATAN ---------- */}
-      <section className="mx-auto max-w-[1400px] px-6 pb-24 md:px-10 md:pb-32">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-          <p className={`${LABEL} md:col-span-3`}>Pendekatan</p>
-
-          <div className="md:col-span-10">
-            <div className="grid max-w-4xl gap-x-12 gap-y-8 md:grid-cols-2">
-              <p data-reveal className="text-[15.5px] leading-[1.75] text-ink-soft">
-                Saya menyukai proses merakit produk secara utuh (end-to-end), mulai dari penulisan logika sistem, penerapan model AI, sampai merapikan antarmuka
-                penggunanya.
-              </p>
-              <p data-reveal className="text-[15.5px] leading-[1.75] text-ink-soft">
-                Mahasiswa Computer Science di Universitas Djuanda Bogor yang juga punya ketertarikan besar pada dunia visual storytelling dan color grading.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- KARYA ---------- */}
-      <Projects />
-
-      {/* ---------- FOTO ---------- */}
-      <Photos />
-
-      {/* ---------- KONTAK ---------- */}
-      <section id="kontak" className="mx-auto max-w-[1400px] px-6 py-28 md:px-10 md:py-40">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
-          <p className={`${LABEL} md:col-span-3`}>Kontak</p>
-
-          <div className="md:col-span-10">
-            <a
-              data-reveal
-              href="mailto:myasinaldinar@gmail.com"
-              className="inline-block font-display text-[clamp(1.6rem,4.4vw,3.4rem)] font-light leading-[1.1] tracking-[-0.03em] text-ink transition-colors hover:text-accent"
-            >
-              myasinaldinar@gmail.com
-            </a>
-
-            <ul className="mt-14 flex flex-wrap gap-x-10 gap-y-3">
-              {LINKS.filter((l) => l.label !== "Email").map((l) => (
-                <li key={l.label}>
-                  <a
-                    href={l.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="text-[13px] text-ink-soft underline-offset-[6px] transition-colors hover:text-ink hover:underline"
-                  >
-                    {l.label} <span className="text-ink-faint">{l.handle}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <footer className="mx-auto max-w-[1400px] border-t border-line px-6 py-10 md:px-10">
-        <div className="flex flex-col gap-3 text-[11px] uppercase tracking-[0.14em] text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-          <span>Yasin Anr · Bogor, Indonesia</span>
-          <span>It won't change just because you wanted to.</span>
-        </div>
-      </footer>
-    </>
-  )
+function Contact() {
+  const [result, setResult] = useState<"ok" | "manual" | null>(null)
+  const clear = useRef<number | undefined>(undefined)
+  const address = useRef<HTMLAnchorElement>(null)
+  async function copyAddress() {
+    window.clearTimeout(clear.current)
+    try {
+      await navigator.clipboard.writeText(email.handle)
+      setResult("ok")
+    } catch {
+      if (address.current) {
+        const range = document.createRange()
+        range.selectNodeContents(address.current)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+      }
+      setResult("manual")
+    }
+    clear.current = window.setTimeout(() => setResult(null), 3600)
+  }
+  return <footer id="kontak" className="wrap contact" aria-labelledby="contact-title"
+    onPointerMove={e=>{
+      if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+      const rect = e.currentTarget.getBoundingClientRect()
+      e.currentTarget.style.setProperty("--cursor", String((e.clientX-rect.left)/rect.width))
+    }}>
+    <div className="echo" aria-hidden="true">
+      {Array.from({length:14},(_,i)=><i key={i} style={{"--i":i} as CSSProperties}/>)}
+    </div>
+    <Label>Kontak</Label>
+    <h2 className="display" id="contact-title"><a href={email.href}>Mari bekerja sama.</a></h2>
+    <div className="address">
+      <a ref={address} href={email.href}>{email.handle} <Arrow /></a>
+      <button type="button" className="round" onClick={copyAddress} aria-label="Salin alamat email" title="Salin alamat email">
+        {result === "ok" && <span className="spark" aria-hidden="true"/>}
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" fill="none" aria-hidden="true">
+          {result === "ok" ? <path d="m4 12 5 5 11-11"/> : <><rect x="8" y="3" width="13" height="15" rx="2"/><path d="M6 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2"/></>}
+        </svg>
+      </button>
+      <span role="status" className="status">{result === "ok" ? "Alamat email disalin" : result === "manual" ? "Pilih dan salin alamat email secara manual." : ""}</span>
+    </div>
+    <div className="social">
+      {LINKS.filter(l => l !== email).map(l => <External key={l.label} href={l.href} label={l.label + " " + l.handle}>{l.label}</External>)}
+      <a href="#atas" className="text-link top">Ke atas <Arrow dir="up"/></a>
+    </div>
+    <div className="colophon mono"><span>Yasin Anr<span className="place"> &nbsp; / &nbsp; Bogor, Indonesia</span></span><span>2026</span></div>
+  </footer>
 }

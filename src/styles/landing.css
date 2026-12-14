@@ -1,0 +1,211 @@
+/* Navigation floats independently of the lens and the full-width sections. */
+.site-header {
+  --dock-height: 68px;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: var(--header);
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  pointer-events: none;
+}
+.dock {
+  width: min(var(--body), 1152px);
+  height: var(--dock-height);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 26px 0 17px;
+  pointer-events: auto;
+  border-radius: 100px;
+  border: 1px solid #ffffff26;
+  background: linear-gradient(116deg,#ffffff0b,transparent 35%,#ffffff07),#0e0e10c7;
+  box-shadow: inset 0 1px #ffffff09, 0 6px 22px #0002;
+  backdrop-filter: blur(20px);
+  transition: background-color .32s, box-shadow .32s;
+}
+.raised .dock, .dock[data-open=true] {
+  background-color: #0c0c0df5;
+  box-shadow: inset 0 1px #ffffff0c, 0 10px 28px #0003;
+}
+.dock .brand {
+  justify-self: start;
+  min-height: 44px;
+  gap: 7px;
+  font-weight: 580;
+  font-size: 1.16rem;
+  letter-spacing: -.048em;
+  white-space: nowrap;
+}
+.dock .brand img { transition: transform .56s cubic-bezier(.18,.86,.24,1) }
+.dock .brand:is(:hover,:focus-visible) img { transform: rotate(-8deg) scale(1.07) }
+.dock-links { display: flex; align-items: center; gap: clamp(16px,2.7vw,48px) }
+.nav-link, .orbit-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 1rem;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -.018em;
+}
+.nav-link { position: relative; min-width: 44px; color: #c9c9ce; transition: color .24s }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  height: 4px;
+  width: 4px;
+  bottom: 1px;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translateY(-3px) scale(0);
+  transition: transform .35s cubic-bezier(.2,.85,.36,1.35);
+}
+.nav-link:is([aria-current],:hover,:focus-visible) { color: white }
+.nav-link:is([aria-current],:hover,:focus-visible)::after { transform: none }
+.nav-link .mono, .nav-link .arrow, .menu-key { display: none }
+.orbit-open {
+  justify-self: end;
+  gap: .53em;
+  white-space: nowrap;
+  letter-spacing: -.025em;
+  border-radius: 12px;
+}
+.orbit-mark { flex: none; overflow: visible; transition: transform .64s cubic-bezier(.24,.8,.26,1) }
+.orbit-open:is(:hover,:focus-visible) .orbit-mark { transform: rotate(33deg) scale(1.1) }
+.dock :focus-visible { border-radius: 8px; outline-offset: 2px }
+.work-count { font-size:.78rem }
+.section-bar h2 { display:flex }
+
+/* Landing scene */
+.scene[data-still=false] { cursor: crosshair }
+.intro h1 { white-space: nowrap }
+.glyph { display: inline-block; transition: transform .22s cubic-bezier(.22,.9,.3,1); transform-origin: 50% 85% }
+.hero-actions { display: flex; gap: 14px; margin-top: clamp(32px,3.2vw,50px) }
+.action-key {
+  display: inline-flex;
+  min-height: 54px;
+  min-width: 164px;
+  padding: 0 1.4rem;
+  justify-content: center;
+  align-items: center;
+  gap: .74em;
+  font-size: 1.04rem;
+  font-weight: 520;
+  line-height: 1.2;
+  letter-spacing: -.022em;
+  border: 1px solid;
+  border-radius: 11px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .26s cubic-bezier(.2,.76,.3,1), background-color .3s, border-color .3s, box-shadow .3s;
+}
+.action-light {
+  color: #101011;
+  background: linear-gradient(170deg,#fff,#ffffff00) #e5e5e5;
+  border-color: white;
+  box-shadow: 0 3px 8px #0002, inset 0 -2px 2px #0808090f;
+  outline-color: white;
+  gap: 1.55em;
+}
+.action-mail {
+  border-color: #ffffff4a;
+  color: var(--fg);
+  background: linear-gradient(165deg,#ffffff0a,transparent) #111113aa;
+  box-shadow: inset 0 1px #ffffff0d;
+  backdrop-filter: blur(8px);
+}
+.action-key svg { width: 1.13em; height: 1.13em; flex:none }
+.action-mail svg { transition: transform .36s ease }
+.action-key:focus-visible { outline-color: white }
+@media (hover:hover) {
+  .action-light:hover { background-color: white; box-shadow: 0 5px 25px #ffffff1c }
+  .action-mail:hover { background-color: #29292b; border-color: #ffffff85 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes lens-drift { from { rotate:-2deg; scale:1 } to { rotate:2deg; scale:1.08 } }
+  .space.drift { animation:lens-drift 5s ease-in-out infinite alternate }
+  @keyframes star-blink { 0%,100% { scale: .65; opacity: .65 } 50% { scale: 1.25; opacity: 1 } }
+  @keyframes nav-drop { from { opacity: .75; transform: translateY(-12px) } }
+  @keyframes menu-in { from { opacity: .6; transform: translateY(-8px) scaleY(.95) } }
+  @keyframes arrow-fall {
+    45% { translate: 0 135%; opacity: 0 } 46% { translate: 0 -120%; opacity: 0 }
+    100% { translate: 0 0; opacity: 1 }
+  }
+  .orbit-mark>path { transform-origin: 33px 7px; animation: star-blink 2.5s ease 2 }
+  .dock { animation: nav-drop .58s cubic-bezier(.19,.81,.18,1) }
+  .action-key:active { transform: scale(.967) }
+  @media (hover:hover) {
+    .action-key:hover { transform: translateY(-2px) }
+    .action-light:hover .arrow-down { animation: arrow-fall .5s ease both }
+    .action-mail:hover svg { transform: rotate(-11deg) translateY(-1px) }
+  }
+}
+@media (max-width:1050px) {
+  .site-header { --dock-height: 59px }
+  .dock { padding-inline: 12px 22px; gap: .8rem }
+  .dock .brand { font-size: 1.06rem; gap: 4px }
+  .dock .brand img { width: 42px; height: 42px }
+  .nav-link,.orbit-open { font-size: .95rem }
+  .orbit-mark { width: 30px; height: 30px }
+  .hero-actions { gap: 12px }
+  .action-key { font-size: 1rem; min-width: 148px; min-height: 50px; padding-inline: 1.08em }
+}
+@media (max-width:767px) {
+  .scene .space { right:-1%; top:-2%; transform-origin:78% 35%; transform:scale(1.085) rotate(-1deg); transition:none }
+  .scene .space img, .scene .space canvas { mask-image:linear-gradient(90deg,#000 95%,transparent 100%) }
+  .scene .starfield { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1 }
+  .scene[data-still=true] .starfield { visibility:hidden }
+  .site-header { --dock-height: 56px }
+  .dock { width: min(100% - 28px,610px); padding-inline: 8px 5px; grid-template-columns: 1fr auto auto; gap: 8px }
+  .dock .brand { gap: 2px; min-height: 44px; font-size: 1.02rem }
+  .dock .brand img { width: 37px; height: 37px }
+  .orbit-open { grid-column: 2; grid-row: 1; gap: 5px; font-size: .89rem }
+  .orbit-mark { width: 28px; height: 28px }
+  .menu-key {
+    display: grid; place-content: center; gap: 5px;
+    grid-area: 1 / 3;
+    position: relative;
+    width: 46px;
+    height: 44px;
+    border-radius: 32px;
+  }
+  .menu-key::before { content:""; position:absolute; width:1px; height:18px; top:13px; left:0; background:#ffffff36 }
+  .menu-key span { width: 18px; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .26s }
+  .menu-key[aria-expanded=true] span:first-child { transform: translateY(3.25px) rotate(45deg) }
+  .menu-key[aria-expanded=true] span:last-child { transform: translateY(-3.25px) rotate(-45deg) }
+  .dock-links {
+    position: absolute;
+    inset: calc(100% + 9px) -1px auto;
+    display: none;
+    padding: 7px 22px;
+    background: #101012;
+    border: 1px solid #ffffff26;
+    border-radius: 21px;
+    box-shadow: 0 22px 58px #0009;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    transform-origin: top;
+  }
+  .dock[data-open=true] .dock-links { display: block; animation: menu-in .29s ease-out }
+  .nav-link { justify-content:start; gap: 1.2rem; min-height: clamp(48px,8svh,68px); color:#fafaf8; font-size:1.2rem; font-weight:450 }
+  .nav-link + .nav-link { border-top: 1px solid #ffffff20 }
+  .nav-link .mono { display:block; font-size:.73rem }
+  .nav-link .arrow { display:block; margin-left:auto; width:16px; height:16px }
+  .nav-link::after { display:none }
+  .nav-link[aria-current] .mono { color:white; text-decoration:underline; text-underline-offset:4px }
+  .hero-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:400px; margin-top:30px; gap:11px }
+  .action-key { min-width:0; min-height:51px; padding-inline:.6rem; gap:.74em; font-size:clamp(.925rem,4vw,1.04rem) }
+  .work-count { font-size:.7rem }
+}
+@media (max-width:359px) {
+  .dock { gap:5px; width:calc(100% - 20px) }
+  .dock .brand { font-size:.95rem }
+  .dock .brand img { width:32px; height:32px }
+  .hero-actions { gap:9px; margin-top:24px }
+  .action-key { font-size:.9rem; gap:.54em; min-height:48px }
+}

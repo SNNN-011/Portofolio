@@ -7,7 +7,7 @@ export type Project = {
   tagline: string
   description: string
   category: ProjectCategory
-  repo: string
+  repo?: string
   stack: string[]
   preview: "nanomoney" | "slang" | "promptgen" | "verifier" | "dishub"
 }
@@ -21,7 +21,7 @@ export const PROJECTS: Project[] = [
     description:
       "Mencatat pemasukan dan pengeluaran semudah mengirim pesan chat tanpa perlu mengisi formulir manual. Dilengkapi kecerdasan buatan yang dapat bekerja langsung di ponsel tanpa internet serta perlindungan privasi data lokal.",
     category: "app",
-    repo: "https://github.com/SNNN-011/Nano-Money",
+    // https://github.com/SNNN-011/Nano-Money mengembalikan 404 untuk publik.
     stack: ["Kotlin", "Jetpack Compose", "On-Device AI", "Gemini API", "SQLCipher"],
     preview: "nanomoney",
   },
